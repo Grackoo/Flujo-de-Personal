@@ -1,0 +1,114 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #faf6f0;
+  --bg-surface: #ffffff;
+  --bg-surface-warm: #f3ece1;
+  --ink-primary: #231710;
+  --ink-secondary: #5c493c;
+  --ink-muted: #8a7668;
+  --sidebar-bg: #1f140e;
+  --sidebar-elevated: #2c1d15;
+  --accent-orchard: #2f5d3a;
+  --accent-orchard-soft: #e7f1e9;
+  --accent-pecan: #b35c1e;
+  --accent-pecan-soft: #f9ede2;
+  --accent-crimson: #a63429;
+  --accent-crimson-soft: #faeae8;
+  --border-subtle: #e6ddd0;
+  --border-strong: #d2c4b2;
+}
+
+@theme inline {
+  --font-sans: var(--font-jakarta), "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-display: var(--font-fraunces), "Fraunces", Georgia, serif;
+  --font-mono: var(--font-jetbrains), "JetBrains Mono", monospace;
+}
+
+html,
+body {
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+.font-display {
+  font-family: var(--font-fraunces), Georgia, serif;
+}
+
+.font-mono-tabular {
+  font-family: var(--font-jetbrains), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Textura sutil de papel artesanal en el fondo */
+.bg-hacienda-grain {
+  background-color: var(--bg-canvas);
+  background-image: radial-gradient(
+      rgba(179, 92, 30, 0.045) 1px,
+      transparent 0
+    ),
+    radial-gradient(rgba(47, 93, 58, 0.04) 1px, transparent 0);
+  background-size: 28px 28px;
+  background-position: 0 0, 14px 14px;
+}
+
+/* Animación táctil del escáner biométrico */
+@keyframes scanBeam {
+  0% {
+    transform: translateY(-48px);
+    opacity: 0.25;
+  }
+  50% {
+    transform: translateY(48px);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateY(-48px);
+    opacity: 0.25;
+  }
+}
+
+.animate-scan-beam {
+  animation: scanBeam 1.35s ease-in-out infinite;
+}
+
+@keyframes pulseRing {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.6;
+  }
+  70% {
+    transform: scale(1.12);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.12);
+    opacity: 0;
+  }
+}
+
+.animate-pulse-ring {
+  animation: pulseRing 1.8s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+}
+
+/* Scrollbars refinados */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-surface-warm);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ink-muted);
+}

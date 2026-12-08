@@ -1,0 +1,19 @@
+{
+  "name": "La Ciénega · Flujo de Personal y Nómina",
+  "short_name": "La Ciénega RH",
+  "description": "Control biométrico de asistencia, horas extras y pre-nómina LFT México para La Ciénega (Hidalgo). Funciona con y sin internet.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF7F2",
+  "theme_color": "#241710",
+  "orientation": "any",
+  "lang": "es-MX",
+  "icons": [
+    {
+      "src": "/logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}
