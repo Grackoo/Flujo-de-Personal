@@ -12,7 +12,9 @@ import {
   Lock,
   Usb,
   Smartphone,
+  ScanFace,
 } from "lucide-react";
+import { FaceKioskScanner } from "@/components/FaceKioskScanner";
 import { useApp } from "@/context/AppContext";
 import { AttendanceEventType, Employee } from "@/types";
 import {
@@ -51,7 +53,7 @@ export function KioskView() {
 
   const [selectedEmpId, setSelectedEmpId] = useState<string>("");
   const [eventType, setEventType] = useState<AttendanceEventType>("entrada");
-  const [authMode, setAuthMode] = useState<"fingerprint" | "pin">("fingerprint");
+  const [authMode, setAuthMode] = useState<"fingerprint" | "facial" | "pin">("fingerprint");
   const [pinCode, setPinCode] = useState("");
   const [nowClock, setNowClock] = useState("");
   const [nowDate, setNowDate] = useState("");
@@ -203,10 +205,11 @@ export function KioskView() {
 
   const completeCheckIn = async (
     emp: Employee,
-    method: "webauthn" | "simulador" | "usb_lector" | "pin",
-    score: number
+    method: "webauthn" | "simulador" | "usb_lector" | "facial" | "pin",
+    score: number,
+    explicitPhotoDataUrl?: string
   ) => {
-    const photo = capturePhotoSnapshot();
+    const photo = explicitPhotoDataUrl ?? capturePhotoSnapshot();
     const res = await registerClockEvent({
       employee: emp,
       eventType,
@@ -468,38 +471,63 @@ export function KioskView() {
             </div>
           </div>
 
-          {/* Selector de modo: Huella vs PIN */}
+          {/* Selector de modo: Huella vs Rostro Offline vs PIN */}
           <div>
             <label className="block text-xs font-bold uppercase tracking-wider text-[#5C493C] mb-2">
-              2. Identificación del Trabajador
+              2. Método de Verificación
             </label>
-            <div className="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-[#F3ECE1]">
+            <div className="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-[#F3ECE1]">
               <button
                 type="button"
                 onClick={() => setAuthMode("fingerprint")}
-                className={`py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer ${
+                className={`py-2.5 px-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer ${
                   authMode === "fingerprint"
                     ? "bg-white text-[#231710] shadow-xs"
                     : "text-[#5C493C]"
                 }`}
               >
-                <Fingerprint className="w-4 h-4 text-[#2F5D3A]" />
-                Huella Dactilar
+                <Fingerprint className="w-4 h-4 text-[#2F5D3A] shrink-0" />
+                <span>Huella</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (cameraActive) toggleCamera();
+                  setAuthMode("facial");
+                }}
+                className={`py-2.5 px-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer ${
+                  authMode === "facial"
+                    ? "bg-white text-[#231710] shadow-xs"
+                    : "text-[#5C493C]"
+                }`}
+              >
+                <ScanFace className="w-4 h-4 text-[#2F5D3A] shrink-0" />
+                <span>Rostro</span>
               </button>
               <button
                 type="button"
                 onClick={() => setAuthMode("pin")}
-                className={`py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer ${
+                className={`py-2.5 px-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer ${
                   authMode === "pin"
                     ? "bg-white text-[#231710] shadow-xs"
                     : "text-[#5C493C]"
                 }`}
               >
-                <KeyRound className="w-4 h-4 text-[#B35C1E]" />
-                PIN de Respaldo
+                <KeyRound className="w-4 h-4 text-[#B35C1E] shrink-0" />
+                <span>PIN</span>
               </button>
             </div>
           </div>
+
+          {authMode === "facial" && (
+            <div className="p-4 rounded-2xl bg-[#E7F1E9]/60 border border-[#C6DFCB] text-xs text-[#1F4228] space-y-1">
+              <strong className="block">Identificación automática 1:N sin tocar la pantalla</strong>
+              <p>
+                No necesitas elegir tu nombre: mira a la cámara del celular o tablet y el sistema te
+                identifica localmente <strong>sin internet</strong>, ideal si traes polvo o cáscara de nuez en las manos.
+              </p>
+            </div>
+          )}
 
           {authMode === "fingerprint" && (
             <div>
@@ -565,35 +593,39 @@ export function KioskView() {
             </div>
           )}
 
-          {/* Evidencia fotográfica opcional */}
-          <div className="pt-2 border-t border-[#EFE7DC] flex items-center justify-between">
-            <div className="text-xs text-[#5C493C]">
-              <strong className="text-[#231710] block">Foto de auditoría opcional</strong>
-              Respaldo visual antifraude al checar
-            </div>
-            <button
-              type="button"
-              onClick={toggleCamera}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ${
-                cameraActive
-                  ? "bg-[#2F5D3A] text-white border-[#2F5D3A]"
-                  : "bg-white text-[#231710] border-[#D2C4B2] hover:bg-[#FAF6F0]"
-              }`}
-            >
-              <Camera className="w-3.5 h-3.5" />
-              {cameraActive ? "Cámara Activa" : "Activar Cámara"}
-            </button>
-          </div>
+          {/* Evidencia fotográfica opcional (cuando no se está usando la cámara facial) */}
+          {authMode !== "facial" && (
+            <>
+              <div className="pt-2 border-t border-[#EFE7DC] flex items-center justify-between">
+                <div className="text-xs text-[#5C493C]">
+                  <strong className="text-[#231710] block">Foto de auditoría opcional</strong>
+                  Respaldo visual antifraude al checar
+                </div>
+                <button
+                  type="button"
+                  onClick={toggleCamera}
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+                    cameraActive
+                      ? "bg-[#2F5D3A] text-white border-[#2F5D3A]"
+                      : "bg-white text-[#231710] border-[#D2C4B2] hover:bg-[#FAF6F0]"
+                  }`}
+                >
+                  <Camera className="w-3.5 h-3.5" />
+                  {cameraActive ? "Cámara Activa" : "Activar Cámara"}
+                </button>
+              </div>
 
-          {cameraActive && (
-            <div className="rounded-2xl overflow-hidden bg-black aspect-video max-h-40 flex items-center justify-center">
-              <video
-                ref={videoRef}
-                muted
-                playsInline
-                className="w-full h-full object-cover"
-              />
-            </div>
+              {cameraActive && (
+                <div className="rounded-2xl overflow-hidden bg-black aspect-video max-h-40 flex items-center justify-center">
+                  <video
+                    ref={videoRef}
+                    muted
+                    playsInline
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              )}
+            </>
           )}
         </div>
 
@@ -663,6 +695,17 @@ export function KioskView() {
                 </div>
               )}
             </>
+          ) : authMode === "facial" ? (
+            <FaceKioskScanner
+              employees={activeEmployees}
+              eventLabel={
+                EVENT_OPTIONS.find((e) => e.id === eventType)?.label || eventType
+              }
+              onRecognized={async ({ employee, confidencePct, photoDataUrl }) => {
+                setSelectedEmpId(employee.id);
+                await completeCheckIn(employee, "facial", confidencePct, photoDataUrl);
+              }}
+            />
           ) : (
             <form onSubmit={handlePinCheck} className="w-full max-w-xs space-y-4">
               <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#B35C1E] bg-[#F9EDE2] px-3 py-1 rounded-full">

@@ -27,6 +27,7 @@ CREATE TABLE IF NOT EXISTS public.employees (
   nss TEXT,
   status TEXT NOT NULL DEFAULT 'activo' CHECK (status IN ('activo', 'inactivo')),
   biometric JSONB,
+  face_profile JSONB,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -38,7 +39,7 @@ CREATE TABLE IF NOT EXISTS public.attendance_records (
   date DATE NOT NULL,
   timestamp TIMESTAMPTZ NOT NULL,
   event_type TEXT NOT NULL CHECK (event_type IN ('entrada', 'salida_comida', 'regreso_comida', 'salida')),
-  method TEXT NOT NULL CHECK (method IN ('webauthn', 'simulador', 'usb_lector', 'pin')),
+  method TEXT NOT NULL CHECK (method IN ('webauthn', 'simulador', 'usb_lector', 'facial', 'pin')),
   verified_score SMALLINT,
   is_late BOOLEAN NOT NULL DEFAULT FALSE,
   late_minutes INTEGER NOT NULL DEFAULT 0,

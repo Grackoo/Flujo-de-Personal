@@ -78,6 +78,11 @@ export function DashboardView() {
     [activeEmployees]
   );
 
+  const enrolledFacesCount = useMemo(
+    () => activeEmployees.filter((e) => Boolean(e.faceProfile?.enrolled)).length,
+    [activeEmployees]
+  );
+
   const weekPayroll = useMemo(
     () =>
       calculatePayrollReport({
@@ -210,9 +215,10 @@ export function DashboardView() {
             </span>
           </div>
           <p className="text-xs text-[#5C493C] mt-1">
+            {enrolledFacesCount} rostro(s) offline ·{" "}
             {unenrolledBiometrics.length === 0
-              ? "Plantilla 100% enrolada"
-              : `${unenrolledBiometrics.length} pendiente(s) de enrolar`}
+              ? "Huellas 100%"
+              : `${unenrolledBiometrics.length} huella(s) pend.`}
           </p>
         </div>
 

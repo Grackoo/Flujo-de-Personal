@@ -1,8 +1,14 @@
-const CACHE_NAME = "la-cienega-rh-v1";
+const CACHE_NAME = "la-cienega-rh-v2";
 const APP_SHELL = [
   "/",
   "/logo.jpg",
   "/manifest.webmanifest",
+  "/models/tiny_face_detector_model-weights_manifest.json",
+  "/models/tiny_face_detector_model.bin",
+  "/models/face_landmark_68_tiny_model-weights_manifest.json",
+  "/models/face_landmark_68_tiny_model.bin",
+  "/models/face_recognition_model-weights_manifest.json",
+  "/models/face_recognition_model.bin",
 ];
 
 self.addEventListener("install", (event) => {

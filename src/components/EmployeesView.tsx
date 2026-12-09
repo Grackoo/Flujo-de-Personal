@@ -13,7 +13,9 @@ import {
   X,
   Smartphone,
   ShieldCheck,
+  ScanFace,
 } from "lucide-react";
+import { FaceEnrollModal } from "@/components/FaceEnrollModal";
 import { useApp } from "@/context/AppContext";
 import { Employee, PayFrequency, ShiftType } from "@/types";
 import { generateId } from "@/lib/db/indexeddb";
@@ -68,6 +70,9 @@ export function EmployeesView() {
   const [enrollSteps, setEnrollSteps] = useState(0);
   const [hasPlatformBio, setHasPlatformBio] = useState(false);
   const [enrollingBusy, setEnrollingBusy] = useState(false);
+
+  // Modal de Enrolamiento de Rostro Offline
+  const [enrollingFaceEmp, setEnrollingFaceEmp] = useState<Employee | null>(null);
 
   useEffect(() => {
     detectBiometricCapabilities().then((caps) =>
@@ -172,6 +177,7 @@ export function EmployeesView() {
       nss: form.nss.trim(),
       status: editingEmployee?.status || "activo",
       biometric: editingEmployee?.biometric,
+      faceProfile: editingEmployee?.faceProfile,
       createdAt: editingEmployee?.createdAt || nowIso,
       updatedAt: nowIso,
     };
@@ -250,10 +256,10 @@ export function EmployeesView() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 className="font-display text-2xl font-semibold text-[#231710]">
-            Personal y Registro de Huellas
+            Personal, Huellas y Rostros
           </h2>
           <p className="text-xs sm:text-sm text-[#5C493C]">
-            Expediente completo (nombre, cargo, teléfono, salario, datos fiscales y huella dactilar)
+            Expediente completo (nombre, cargo, teléfono, salario, datos fiscales, huella dactilar y rostro offline)
           </p>
         </div>
         <button
@@ -291,6 +297,7 @@ export function EmployeesView() {
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {filtered.map((emp) => {
             const hasBio = Boolean(emp.biometric?.enrolled);
+            const hasFace = Boolean(emp.faceProfile?.enrolled);
             return (
               <div
                 key={emp.id}
@@ -303,9 +310,20 @@ export function EmployeesView() {
                 <div>
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-11 h-11 rounded-2xl bg-[#1F140E] text-[#F5E4D3] font-mono-tabular text-xs font-bold flex items-center justify-center shrink-0">
-                        {emp.employeeCode}
-                      </div>
+                      {emp.faceProfile?.thumbnailDataUrl ? (
+                        <div className="w-11 h-11 rounded-2xl overflow-hidden border border-[#C6DFCB] shrink-0">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={emp.faceProfile.thumbnailDataUrl}
+                            alt={emp.fullName}
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                      ) : (
+                        <div className="w-11 h-11 rounded-2xl bg-[#1F140E] text-[#F5E4D3] font-mono-tabular text-xs font-bold flex items-center justify-center shrink-0">
+                          {emp.employeeCode}
+                        </div>
+                      )}
                       <div className="min-w-0">
                         <h3 className="font-semibold text-sm text-[#231710] truncate">
                           {emp.fullName}
@@ -341,7 +359,7 @@ export function EmployeesView() {
                         {emp.department} · Turno {emp.shiftType} ({emp.scheduledStart}–
                         {emp.scheduledEnd})
                       </span>
-                      <span className="font-mono-tabular text-[#8A7668]">
+                      <span className="font-mono-tabular text-[#8A7668] whitespace-nowrap shrink-0">
                         PIN: {emp.pin}
                       </span>
                     </div>
@@ -388,6 +406,42 @@ export function EmployeesView() {
                     >
                       <Fingerprint className="w-3.5 h-3.5" />
                       {hasBio ? "Re-enrolar" : "Enrolar"}
+                    </button>
+                  </div>
+
+                  {/* Estado de Reconocimiento Facial Offline */}
+                  <div
+                    className={`mt-2 p-3 rounded-xl border flex items-center justify-between gap-2 ${
+                      hasFace
+                        ? "bg-[#E7F1E9]/60 border-[#C6DFCB]"
+                        : "bg-[#FAF6F0] border-[#E6DDD0]"
+                    }`}
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      {hasFace ? (
+                        <CheckCircle2 className="w-4 h-4 text-[#2F5D3A] shrink-0" />
+                      ) : (
+                        <ScanFace className="w-4 h-4 text-[#8A7668] shrink-0" />
+                      )}
+                      <div className="min-w-0">
+                        <div className="text-xs font-semibold text-[#231710] truncate">
+                          {hasFace
+                            ? "Rostro Offline Activo"
+                            : "Rostro no registrado"}
+                        </div>
+                        <div className="text-[10px] text-[#5C493C] truncate">
+                          {hasFace
+                            ? `${emp.faceProfile?.samplesCount || 3} tomas · Vector 128-D local`
+                            : "Ideal para celular/tablet compartido"}
+                        </div>
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => setEnrollingFaceEmp(emp)}
+                      className="px-2.5 py-1.5 rounded-lg bg-[#2F5D3A] hover:bg-[#244A2D] text-white text-[11px] font-semibold shrink-0 flex items-center gap-1 transition cursor-pointer"
+                    >
+                      <ScanFace className="w-3.5 h-3.5" />
+                      {hasFace ? "Actualizar" : "Rostro"}
                     </button>
                   </div>
                 </div>
@@ -785,6 +839,21 @@ export function EmployeesView() {
             </div>
           </div>
         </div>
+      )}
+      {/* Modal Enrolamiento Facial Offline */}
+      {enrollingFaceEmp && (
+        <FaceEnrollModal
+          employee={enrollingFaceEmp}
+          onClose={() => setEnrollingFaceEmp(null)}
+          onEnrolled={async (faceProfile) => {
+            await saveEmployee({ ...enrollingFaceEmp, faceProfile });
+            notify({
+              type: "success",
+              title: "Reconocimiento facial activado",
+              description: `${enrollingFaceEmp.fullName} ya puede checar mirando la cámara, incluso sin internet.`,
+            });
+          }}
+        />
       )}
     </div>
   );

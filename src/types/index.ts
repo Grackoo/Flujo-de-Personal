@@ -2,7 +2,20 @@ export type ShiftType = "diurna" | "nocturna" | "mixta";
 export type PayFrequency = "semanal" | "quincenal";
 export type EmployeeStatus = "activo" | "inactivo";
 
-export type BiometricMethod = "webauthn" | "simulador" | "usb_lector" | "pin";
+export type BiometricMethod =
+  | "webauthn"
+  | "simulador"
+  | "usb_lector"
+  | "facial"
+  | "pin";
+
+export interface FaceProfile {
+  enrolled: boolean;
+  descriptor: number[]; // Vector biométrico 128-D (almacenado localmente y listo para Supabase)
+  samplesCount: number;
+  thumbnailDataUrl?: string;
+  enrolledAt: string;
+}
 
 export interface BiometricProfile {
   enrolled: boolean;
@@ -35,6 +48,7 @@ export interface Employee {
   nss?: string;
   status: EmployeeStatus;
   biometric?: BiometricProfile;
+  faceProfile?: FaceProfile;
   createdAt: string;
   updatedAt: string;
 }
